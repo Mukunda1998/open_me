@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -218,7 +219,7 @@
     <!-- Calendar Section (Shows after clicking Yes) -->
     <div class="date-section" id="date-section">
       <input type="date" id="date-picker" class="date-input">
-      <p class="date-error" id="date-error">Please pick a date first! 📅</p>
+      <p class="date-error" id="date-error">Please pick today or a future date! 📅</p>
       <button class="btn btn-yes" id="confirm-date">Confirm Date 💌</button>
     </div>
   </div>
@@ -235,12 +236,15 @@
     // Prevent picking past dates
     const datePicker = document.getElementById('date-picker');
 
+    // Get today's date using local date values
     const now = new Date();
-    const today = new Date(
-      now.getTime() - now.getTimezoneOffset() * 60000
-    ).toISOString().split('T')[0];
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const today = `${year}-${month}-${day}`;
 
-    datePicker.setAttribute('min', today);
+    // Set minimum selectable date to today
+    datePicker.min = today;
 
     // 3. SHOW CALENDAR WHEN SHE CLICKS YES
     document.querySelector('.btn-yes').addEventListener('click', function() {
@@ -272,7 +276,8 @@
       const selectedDate = datePicker.value;
       const dateError = document.getElementById('date-error');
 
-      if (!selectedDate) {
+      // Extra validation to prevent past dates on mobile browsers
+      if (!selectedDate || selectedDate < today) {
         dateError.style.display = 'block';
         return;
       }
